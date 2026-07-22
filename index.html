@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Video QA Reviewer — Web</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="toolbar">
+  <div class="toolbar-row">
+    <div class="brand">
+      <img src="assets/favicon.svg" alt="" class="brand-icon" />
+      <span>Video QA Reviewer <em>Web</em></span>
+    </div>
+
+    <input id="projectName" class="project-name-input" type="text" value="Untitled Project" spellcheck="false" />
+
+    <div class="toolbar-actions">
+      <label class="btn file-btn">
+        Open Source
+        <input type="file" id="sourceFileInput" accept="video/*" hidden />
+      </label>
+      <label class="btn file-btn">
+        Open Target
+        <input type="file" id="targetFileInput" accept="video/*" hidden />
+      </label>
+      <div class="divider"></div>
+      <button class="btn" id="exportCsvBtn">Export CSV</button>
+      <button class="btn" id="exportJsonBtn">Export JSON</button>
+      <div class="divider"></div>
+      <button class="btn" id="settingsBtn">Settings</button>
+    </div>
+  </div>
+
+  <div class="toolbar-row url-row">
+    <label class="url-field">
+      <span>Source link</span>
+      <input type="url" id="sourceUrlInput" placeholder="OneDrive / Drive / Dropbox share link, or any direct video URL…" />
+    </label>
+    <button class="btn" id="loadSourceUrlBtn">Load</button>
+
+    <label class="url-field">
+      <span>Target link</span>
+      <input type="url" id="targetUrlInput" placeholder="OneDrive / Drive / Dropbox share link, or any direct video URL…" />
+    </label>
+    <button class="btn" id="loadTargetUrlBtn">Load</button>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <section class="video-area" id="videoArea">
+    <div class="video-panel" id="sourcePanel" data-role="source">
+      <span class="panel-label">SOURCE</span>
+      <video id="sourceVideo" playsinline></video>
+      <div class="drop-hint">
+        <p>Drop the source video here<br />or use "Open Source" above</p>
+      </div>
+    </div>
+
+    <div class="video-panel" id="targetPanel" data-role="target">
+      <span class="panel-label">TARGET</span>
+      <video id="targetVideo" playsinline></video>
+      <div class="drop-hint">
+        <p>Drop the target video here<br />or use "Open Target" above</p>
+      </div>
+    </div>
+
+    <aside class="comments-panel">
+      <h2>QA Comments</h2>
+
+      <div class="comments-toolbar">
+        <input type="search" id="searchInput" placeholder="Search comments…" />
+        <button class="btn icon-btn" id="filterBtn" title="Filter" aria-label="Filter comments">&#9776;</button>
+      </div>
+
+      <div class="filter-popover" id="filterPopover" hidden>
+        <label>Category
+          <select id="categoryFilter"><option value="">All categories</option></select>
+        </label>
+        <label>Severity
+          <select id="severityFilter"><option value="">All severities</option></select>
+        </label>
+        <button class="btn" id="clearFiltersBtn">Clear filters</button>
+      </div>
+
+      <ul class="comments-list" id="commentsList"></ul>
+
+      <p class="empty-hint" id="emptyHint">No comments yet. Press <kbd>M</kbd> or use "Add comment" below to log your first QA note.</p>
+    </aside>
+  </section>
+
+  <section class="transport">
+    <div class="transport-row">
+      <button class="btn icon-btn" id="restartBtn" title="Restart">&#9198;</button>
+      <button class="btn icon-btn" id="prevFrameBtn" title="Previous frame">&#9664;</button>
+      <button class="btn icon-btn accent" id="playPauseBtn" title="Play/Pause">&#9654;</button>
+      <button class="btn icon-btn" id="nextFrameBtn" title="Next frame">&#9654;&#9654;</button>
+      <button class="btn icon-btn" id="stopBtn" title="Stop">&#9632;</button>
+
+      <span class="readout" id="timecodeReadout">00:00:00</span>
+      <span class="readout muted" id="frameReadout">Frame 0</span>
+      <span class="readout sync-ok" id="syncReadout">Sync: —</span>
+
+      <label class="speed-label">Speed
+        <select id="speedSelect">
+          <option value="0.25">0.25x</option>
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+          <option value="4">4x</option>
+        </select>
+      </label>
+
+      <div class="spacer"></div>
+
+      <button class="btn" id="screenshotBtn">Capture frame</button>
+      <button class="btn accent" id="addCommentBtn">+ Add comment (M)</button>
+    </div>
+
+    <div class="timeline-wrap">
+      <div class="timeline-track" id="timelineTrack">
+        <div class="timeline-fill" id="timelineFill"></div>
+        <div class="timeline-pins" id="timelinePins"></div>
+        <input type="range" id="timelineSlider" min="0" max="1000" value="0" step="1" />
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal-backdrop" id="commentModalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">Add comment</h2>
+    <p class="modal-context" id="modalContext"></p>
+
+    <label>Category
+      <select id="modalCategory"></select>
+    </label>
+    <label>Severity
+      <select id="modalSeverity"></select>
+    </label>
+    <label>Reviewer name
+      <input type="text" id="modalReviewer" placeholder="Your name" />
+    </label>
+    <label>Comment
+      <textarea id="modalText" rows="3" placeholder="What did you notice?"></textarea>
+    </label>
+
+    <div class="modal-actions">
+      <button class="btn" id="modalCancelBtn">Cancel</button>
+      <button class="btn accent" id="modalSaveBtn">Save comment</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
